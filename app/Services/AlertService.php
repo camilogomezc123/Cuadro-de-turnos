@@ -160,9 +160,9 @@ class AlertService
         foreach ($porSemana as $semana => $turnosSemana) {
             $horasSemana = $turnosSemana->sum('horas_total');
             if ($horasSemana > self::HORAS_MAX_SEMANA) {
-                $fechaRef = $turnosSemana->first()->fecha->format('d/m/Y');
-                $count += $this->crearAlerta($archivoId, $medico->id, $turnosSemana->first()->uci_id, $fechaRef, 'SEMANA_EXCESIVA', 'alta',
-                    "El médico {$nombre} tiene {$horasSemana}h en la semana que incluye el {$fechaRef} (máx ".self::HORAS_MAX_SEMANA."h semanales).");
+                $fechaSemana = $turnosSemana->first()->fecha;
+                $count += $this->crearAlerta($archivoId, $medico->id, $turnosSemana->first()->uci_id, $fechaSemana, 'SEMANA_EXCESIVA', 'alta',
+                    "El médico {$nombre} tiene {$horasSemana}h en la semana que incluye el {$fechaSemana->format('d/m/Y')} (máx ".self::HORAS_MAX_SEMANA."h semanales).");
             }
         }
 
