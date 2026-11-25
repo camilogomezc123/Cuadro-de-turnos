@@ -10,6 +10,7 @@ use App\Models\IndicadorMedico;
 use App\Models\IndicadorUci;
 use App\Services\TurnoCalculatorService;
 use App\Services\AlertService;
+use App\Services\TurnoService;
 use App\Support\TurnoHoras;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -22,6 +23,7 @@ class TurnoEditorController extends Controller
     public function __construct(
         private TurnoCalculatorService $calculator,
         private AlertService           $alertService,
+        private TurnoService           $turnoService,
     ) {}
 
     // ── Vista principal ──────────────────────────────────────────
@@ -559,40 +561,23 @@ class TurnoEditorController extends Controller
 
     private function recalcularArchivo(ArchivoCargado $archivo, int $mes, int $anio): void
     {
-        // Recalcular indicadores médicos simplificado
-        $medicos = TurnoMedico::where('archivo_id', $archivo->id)
-            ->distinct()->pluck('medico_id');
+        // El indicador es único por médico+UCI+mes+año (un médico puede tener
+        // turnos en más de una UCI el mismo mes tras un cambio/cesión con un
+        // colega de otra UCI), así que se recalcula por esa combinación real
+        // en vez de colapsar todos los turnos del médico en una sola fila.
+        $combinaciones = TurnoMedico::where('archivo_id', $archivo->id)
+            ->select('medico_id', 'uci_id')->distinct()->get();
 
-        $totalMedicos = 0;
-        $totalTurnos  = 0;
-
-        foreach ($medicos as $medicoId) {
-            $turnos = TurnoMedico::where('archivo_id', $archivo->id)
-                ->where('medico_id', $medicoId)->get();
-
-            IndicadorMedico::updateOrCreate(
-                ['archivo_id' => $archivo->id, 'medico_id' => $medicoId],
-                [
-                    'uci_id'          => $turnos->first()?->uci_id,
-                    'mes'             => $mes,
-                    'anio'            => $anio,
-                    'total_horas'     => $turnos->sum('horas_total'),
-                    'horas_diurnas'   => $turnos->sum('horas_diurnas'),
-                    'horas_nocturnas' => $turnos->sum('horas_nocturnas'),
-                    'turnos_M'        => $turnos->where('codigo_turno','M')->count(),
-                    'turnos_T'        => $turnos->where('codigo_turno','T')->count(),
-                    'turnos_MT'       => $turnos->where('codigo_turno','MT')->count(),
-                    'turnos_N'        => $turnos->where('codigo_turno','N')->count(),
-                ]
+        foreach ($combinaciones as $c) {
+            $this->turnoService->recalcularIndicadorMedico(
+                $c->medico_id, $c->uci_id, $archivo->id, $mes, $anio
             );
-            $totalMedicos++;
-            $totalTurnos += $turnos->count();
         }
 
         $archivo->update([
             'procesado'     => true,
-            'total_medicos' => $totalMedicos,
-            'total_turnos'  => $totalTurnos,
+            'total_medicos' => $combinaciones->pluck('medico_id')->unique()->count(),
+            'total_turnos'  => TurnoMedico::where('archivo_id', $archivo->id)->count(),
         ]);
     }
 }
