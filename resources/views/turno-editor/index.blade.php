@@ -20,6 +20,7 @@
 .badge-T   { background:#4CAF50; color:#fff; }
 .badge-MT  { background:#FF9800; color:#fff; }
 .badge-N   { background:#7B1FA2; color:#fff; }
+.badge-TN  { background:#5E35B1; color:#fff; }
 .badge-MTN { background:#E91E63; color:#fff; }
 .badge-MN  { background:#880E4F; color:#fff; }
 .badge-PER { background:#78909C; color:#fff; }
@@ -144,7 +145,7 @@
                     $turnosMed  = $grilla[$m->id] ?? [];
                     $horasTot   = 0;
                     $cntM = $cntT = $cntMT = $cntN = 0;
-                    $horasMap   = ['M'=>6,'T'=>6,'MT'=>12,'N'=>12,'MTN'=>24,'MN'=>18];
+                    $horasMap   = ['M'=>6,'T'=>6,'MT'=>12,'N'=>12,'TN'=>18,'MTN'=>24,'MN'=>18];
                     foreach ($turnosMed as $cod) {
                         $horasTot += $horasMap[$cod] ?? 0;
                         if ($cod==='M')  $cntM++;
@@ -348,7 +349,7 @@
                                 <label class="form-label small text-center d-block fw-bold {{ in_array($di,[5,6]) ? 'text-warning' : '' }}">{{ $dl }}</label>
                                 <select name="patron[{{ $di }}]" class="form-select form-select-sm text-center">
                                     <option value="">—</option>
-                                    @foreach(['M','T','MT','N','MTN','MN','PER','INC'] as $c)
+                                    @foreach(['M','T','MT','N','TN','MTN','MN','PER','INC'] as $c)
                                         <option value="{{ $c }}">{{ $c }}</option>
                                     @endforeach
                                 </select>
@@ -406,7 +407,7 @@
         <div class="modal-body">
             <p class="small text-muted mb-2" id="infoCelda"></p>
             <div class="d-flex flex-wrap gap-2 justify-content-center" id="botonesCode">
-                @foreach(['M','T','MT','N','MTN','MN','PER','INC',''] as $c)
+                @foreach(['M','T','MT','N','TN','MTN','MN','PER','INC',''] as $c)
                 <button type="button"
                         class="badge-cod badge-{{ $c ?: 'secondary' }} btn"
                         onclick="aplicarCodigo('{{ $c }}')"
@@ -424,7 +425,7 @@
 @push('scripts')
 <script>
 const TODOS_MEDICOS = @json($todosMedicos->map(fn($m)=>['id'=>$m->id,'nombre'=>$m->nombre_completo]));
-const CODIGOS = ['','M','T','MT','N','MTN','MN','PER','INC'];
+const CODIGOS = ['','M','T','MT','N','TN','MTN','MN','PER','INC'];
 let seqIdx = 0;
 
 // ── Agregar fila de médico en modal Nueva Secuencia ──
