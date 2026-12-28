@@ -19,3 +19,6 @@ Schedule::command('turnos:resumen-diario-whatsapp')->dailyAt('06:30')->timezone(
 
 // Anticipo del turno nocturno de hoy al grupo de la UCI, todos los días 18:30 (America/Bogota).
 Schedule::command('turnos:anticipo-nocturno-whatsapp')->dailyAt('18:30')->timezone('America/Bogota');
+
+// Cuadro completo de turnos del mes a cada médico, individual por WhatsApp, el día 1 a las 07:00 (America/Bogota).
+Schedule::command('turnos:cuadro-mensual-whatsapp')->monthlyOn(1, '07:00')->timezone('America/Bogota');
