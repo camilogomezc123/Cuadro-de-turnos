@@ -308,10 +308,15 @@
             .modal-body { max-height: 70vh; overflow-y: auto; }
         }
 
-        /* ── ANIMATIONS ── */
+        /* ── ANIMATIONS ──
+           Se usa margin-top en vez de transform: cualquier transform (incluso
+           translateY(0) al final) convierte al elemento en el "containing
+           block" de sus hijos position:fixed, lo que saca de posición a los
+           modales de Bootstrap anidados dentro de un .fade-in (se veía el
+           fondo oscuro pero el cuadro del modal quedaba invisible/recortado). */
         @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(16px); }
-            to   { opacity: 1; transform: translateY(0); }
+            from { opacity: 0; margin-top: 16px; }
+            to   { opacity: 1; margin-top: 0; }
         }
         .fade-in { animation: fadeInUp .4s ease forwards; }
         .fade-in-delay-1 { animation-delay: .1s; opacity: 0; }
