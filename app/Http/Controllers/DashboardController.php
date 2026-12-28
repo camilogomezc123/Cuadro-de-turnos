@@ -18,6 +18,10 @@ class DashboardController extends Controller
 
     public function index(Request $request)
     {
+        if ($request->user()->esMedico()) {
+            return redirect()->route('medico.portal');
+        }
+
         $mes    = (int)($request->mes  ?? now()->month);
         $anio   = (int)($request->anio ?? now()->year);
         $meses  = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
