@@ -322,6 +322,14 @@
         .fade-in-delay-1 { animation-delay: .1s; opacity: 0; }
         .fade-in-delay-2 { animation-delay: .2s; opacity: 0; }
         .fade-in-delay-3 { animation-delay: .3s; opacity: 0; }
+
+        /* Orden explícito del modal sobre su fondo oscuro: en algunas páginas
+           el modal queda anidado varios niveles dentro del contenido y el
+           z-index de Bootstrap (basado en su variable --bs-modal-zindex) no
+           se resolvía por encima del backdrop, dejando el backdrop capturando
+           los clics en vez del cuadro del modal. Se fija con valores fijos. */
+        .modal          { z-index: 1065 !important; }
+        .modal-backdrop { z-index: 1060 !important; }
     </style>
     @stack('styles')
     @stack('head-styles')
